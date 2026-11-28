@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="theme-color" content="#d93644">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>API Lister</title>
+<style>
+:root{--bg:#f3f5f7;--surface:#fff;--ink:#17202a;--muted:#66727d;--line:#d9dee3;--accent:#d93644}
+@media (prefers-color-scheme:dark){:root{--bg:#101418;--surface:#181e24;--ink:#f2f5f7;--muted:#a5afb8;--line:#303942;--accent:#ff4655}}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;width:100%;min-height:100%;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+body{padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom)}
+.app{width:100%;max-width:760px;margin:auto;min-height:100dvh}
+header{padding:18px 16px 10px}h1{margin:0;font-size:30px;line-height:1.1;font-weight:800}
+.toolbar{position:sticky;top:0;z-index:10;padding:10px 12px;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+.toolbar-row{display:flex;gap:8px;margin-bottom:8px}.toolbar-row:last-child{margin-bottom:0}
+select,input{width:100%;min-width:0;height:48px;padding:0 13px;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:13px;outline:none}
+select{font-weight:650}input:focus,select:focus{border-color:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 18%,transparent)}
+.action{flex:0 0 48px;width:48px;padding:0;border-radius:13px;background:var(--accent);color:#fff;font-size:20px;font-weight:800;border:0}.action:active,.nav-btn:active,.card:active{transform:scale(.97)}
+#msg{padding:28px 18px;text-align:center;color:var(--muted);font-size:15px}
+#grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;padding:8px 12px 18px}
+.card{width:100%;padding:0;overflow:hidden;text-align:left;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:15px;box-shadow:0 2px 8px rgba(0,0,0,.06)}
+.card img,.card video{width:100%;display:block;background:var(--line)}
+.card span{display:block;padding:11px 11px 12px;font-size:14px;font-weight:700;line-height:1.25;min-height:43px}.tag{color:var(--accent);font-style:normal;font-size:12px}
+.pager{display:flex;align-items:center;justify-content:center;gap:12px;padding:4px 12px 28px}.nav-btn{min-width:48px;height:48px;padding:0 15px;border-radius:13px;background:var(--surface);color:var(--ink);border:1px solid var(--line);font-weight:750}.nav-btn:disabled{opacity:.35}
+#pageInfo{font-size:14px;font-weight:700;color:var(--muted);min-width:75px;text-align:center}
+dialog{width:calc(100% - 24px);max-width:720px;max-height:92dvh;margin:auto;padding:0;border:1px solid var(--line);border-radius:20px;background:var(--surface);color:var(--ink);overflow:hidden}
+dialog::backdrop{background:rgba(0,0,0,.68)}
+.modal-head{position:sticky;top:0;z-index:2;display:flex;align-items:center;gap:10px;padding:14px;border-bottom:1px solid var(--line);background:var(--surface)}
+.modal-head h2{margin:0;flex:1;font-size:18px;line-height:1.2}.close{min-width:48px;height:48px;border-radius:13px;background:var(--accent);color:#fff;font-weight:800;border:0}
+.modal-body{padding:14px;overflow:auto;max-height:calc(92dvh - 78px)}#media{display:flex;justify-content:center}#media img,#media video{width:100%;max-height:58dvh;object-fit:contain;border-radius:13px;background:var(--bg)}
+#links{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:12px}#links .tile{display:flex;flex-direction:column;gap:6px;overflow:hidden;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:7px}#links .tile a{display:block;text-decoration:none;color:var(--ink)}.dl{width:100%;height:40px;border:0;border-radius:10px;background:var(--accent);color:#fff;font-weight:800;font-size:13px}.dl:active{transform:scale(.97)}.dl:disabled{opacity:.5}.dlall{width:100%;height:46px;margin-top:12px;border:0;border-radius:13px;background:var(--accent);color:#fff;font-weight:800;font-size:14px}.dlall:disabled{opacity:.5}
+#links img,#links video{display:block;width:100%;height:100px;object-fit:contain;border-radius:8px}#links small{display:block;margin-top:5px;text-align:center;font-size:11px;overflow-wrap:anywhere}
+@media (min-width:520px){#grid{grid-template-columns:repeat(3,minmax(0,1fr))}}@media (min-width:700px){#grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media (max-width:380px){#grid{gap:8px;padding-left:9px;padding-right:9px}.card span{font-size:13px}}
+</style>
+</head>
+<body>
+<div class="app">
+<header><h1>API Lister</h1></header>
+<section class="toolbar" aria-label="Commandes">
+<div class="toolbar-row"><select id="apiSel" aria-label="Choisir une API"></select><button id="pickFile" class="action" type="button" aria-label="Importer une liste d'API" title="Importer une liste d'API">＋</button><input id="apiFile" type="file" accept=".html,.htm,.txt,text/html,text/plain" hidden></div>
+<div class="toolbar-row"><input id="q" type="search" placeholder="Rechercher..." aria-label="Rechercher par nom" autocomplete="off"></div>
+</section>
+<div id="msg">Chargement…</div><main id="grid"></main>
+<nav class="pager" aria-label="Pagination"><button id="prev" class="nav-btn" type="button" aria-label="Page précédente">‹</button><span id="pageInfo"></span><button id="next" class="nav-btn" type="button" aria-label="Page suivante">›</button></nav>
+</div>
+<dialog id="dlg"><div class="modal-head"><h2 id="mTitle"></h2><button id="mClose" class="close" type="button">Fermer</button></div><div class="modal-body"><div id="media"></div><div id="links"></div></div></dialog>
+<script>
+const $=id=>document.getElementById(id),PER=24;let apis=[],all=[],filtered=[],page=1;
+function parseApiList(text){const lines=text.split(/\r?\n/).filter(l=>!/^[\s]*(#|\/\/)/.test(l));const out=[];let active=false,name="",api="";const save=()=>{if(active&&api)out.push({name:name||api,api});name="";api="";active=false};for(const raw of lines){const line=raw.trim();if(line==="*"){save();active=true;continue}if(line==="**"){save();continue}if(!active)continue;const nm=line.match(/^name\s*=\s*(.*)$/i),am=line.match(/^api\s*=\s*(https?:\/\/\S+)\s*$/i);if(nm)name=nm[1].trim();else if(am)api=am[1].trim()}save();return out}
+async function loadApiList(){try{const r=await fetch("api-list.html",{cache:"no-store"});if(!r.ok)throw new Error();const list=parseApiList(await r.text());if(!list.length)throw new Error();setApis(list)}catch(e){setApis([]);$("msg").textContent="Aucune API. Appuyez sur ＋ pour importer api-list.html."}}
+function setApis(list){apis=list;const sel=$("apiSel");sel.replaceChildren(...list.map((a,i)=>new Option(a.name,String(i))));let saved=null;try{saved=localStorage.getItem("apiChoice")}catch(e){}const idx=saved?list.findIndex(a=>a.api===saved):-1;sel.selectedIndex=list.length?(idx>=0?idx:0):-1;if(list.length)load();else{all=[];filtered=[];$("grid").replaceChildren();$("msg").style.display="block";$("pageInfo").textContent="";$("prev").disabled=$("next").disabled=true}}
+const IMG_KEYS=["largeArt","wideArt","fullPortrait","bustPortrait","displayIcon","smallArt","fullRender","splash","listViewIcon","icon","fullTransparentIcon","killfeedPortrait","background","image"],FILE_RE=/^https?:\/\/\S+\.(png|jpe?g|webp|gif|svg|mp4|webm)(\?\S*)?$/i,ANIM_RE=/\.(mp4|webm|gif)(\?\S*)?$/i,VIDEO_RE=/\.(mp4|webm)(\?\S*)?$/i,cache=new WeakMap();
+function allUrls(o,path="",depth=0,out=[]){if(!o||depth>4)return out;if(typeof o==="string"){if(FILE_RE.test(o))out.push({key:path,url:o})}else if(typeof o==="object")for(const[k,v]of Object.entries(o))allUrls(v,path?path+"."+k:k,depth+1,out);return out}
+function info(c){let i=cache.get(c);if(!i){const urls=allUrls(c);const anim=(urls.find(x=>ANIM_RE.test(x.url))||{}).url||null;let main=null;for(const k of IMG_KEYS){if(typeof c[k]==="string"&&/^https?:/.test(c[k])){main={url:c[k],key:k};break}}if(!main)main=urls.find(x=>!VIDEO_RE.test(x.url))||null;i={urls,anim,main};cache.set(c,i)}return i}
+const nameOf=c=>c.displayName||c.name||c.title||c.assetName||c.uuid||c.id||"Sans nom";
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)e.target.play().catch(()=>{});else e.target.pause()}),{rootMargin:"150px"});
+function makeMedia(c,where){const i=info(c),still=i.main?i.main.url:"",key=i.main?i.main.key:"";let el;if(i.anim&&VIDEO_RE.test(i.anim)){el=document.createElement("video");el.src=i.anim;el.poster=still;el.muted=true;el.loop=true;el.playsInline=true;if(where==="modal"){el.autoplay=true;el.controls=true}else{el.preload="metadata";io.observe(el)}}else{el=document.createElement("img");el.loading="lazy";el.alt="";el.src=i.anim||still}if(where==="card"){el.style.aspectRatio=key==="largeArt"?"268/640":key==="wideArt"?"452/128":"1/1";el.style.objectFit=(key==="largeArt"||key==="wideArt")?"cover":"contain"}return el}
+async function load(){const sel=apis[$("apiSel").selectedIndex];if(!sel)return;try{localStorage.setItem("apiChoice",sel.api)}catch(e){}$("msg").style.display="block";$("msg").textContent="Chargement…";$("grid").replaceChildren();io.disconnect();try{const r=await fetch(sel.api);if(!r.ok)throw new Error();const json=await r.json(),d=json&&json.data!==undefined?json.data:json;all=(Array.isArray(d)?d:[d]).filter(x=>x&&typeof x==="object");page=1;applyFilter()}catch(e){all=[];filtered=[];$("msg").textContent="Impossible de charger cette API."}}
+function applyFilter(){const t=$("q").value.trim().toLowerCase();filtered=all.filter(c=>!t||String(nameOf(c)).toLowerCase().includes(t));page=1;render()}
+function render(){io.disconnect();const n=filtered.length,total=Math.max(1,Math.ceil(n/PER));if(page>total)page=total;const start=(page-1)*PER,end=Math.min(start+PER,n),grid=$("grid");grid.replaceChildren();$("msg").style.display=n?"none":"block";if(!n)$("msg").textContent="Aucun résultat.";filtered.slice(start,end).forEach(c=>{const b=document.createElement("button");b.className="card";b.type="button";const s=document.createElement("span");s.textContent=nameOf(c);b.append(makeMedia(c,"card"),s);b.addEventListener("click",()=>openModal(c));grid.appendChild(b)});$("pageInfo").textContent=page+" / "+total;$("prev").disabled=page<=1;$("next").disabled=page>=total}
+function fileName(base,x){const m=x.url.match(/\.(png|jpe?g|webp|gif|svg|mp4|webm)(\?|$)/i),ext=m?m[1].toLowerCase():"bin";return (base+"_"+x.key).replace(/[\\/:*?"<>|\s]+/g,"_")+"."+ext}
+const MIME={png:"image/png",jpg:"image/jpeg",jpeg:"image/jpeg",webp:"image/webp",gif:"image/gif",svg:"image/svg+xml",mp4:"video/mp4",webm:"video/webm"};
+function mimeOf(n){const e=(n.split(".").pop()||"").toLowerCase();return MIME[e]||"application/octet-stream"}
+function nativeBridge(){for(const k of["AndroidDownloader","Android","AndroidBridge"]){const b=window[k];if(b&&typeof b.download==="function")return b}return null}
+async function downloadFile(url,name){const nb=nativeBridge();if(nb){try{nb.download(url,name,mimeOf(name));return true}catch(e){}}
+try{const r=await fetch(url);if(!r.ok)throw new Error();const blob=await r.blob(),u=URL.createObjectURL(blob),a=document.createElement("a");a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);return true}catch(e){try{const a=document.createElement("a");a.href=url;a.download=name;a.target="_blank";a.rel="noopener";document.body.appendChild(a);a.click();a.remove()}catch(e2){window.open(url,"_blank","noopener")}return false}}
+function openModal(c){$("mTitle").textContent=nameOf(c);$("media").replaceChildren(makeMedia(c,"modal"));const ul=$("links");ul.replaceChildren();const urls=info(c).urls,base=String(nameOf(c));urls.forEach(x=>{const tile=document.createElement("div");tile.className="tile";const a=document.createElement("a");a.href=x.url;a.target="_blank";a.rel="noopener";a.title=x.key;const video=VIDEO_RE.test(x.url),p=document.createElement(video?"video":"img");p.src=x.url;p.alt=x.key;if(video){p.muted=true;p.loop=true;p.playsInline=true;p.preload="metadata"}else p.loading="lazy";const label=document.createElement("small");label.textContent=x.key;a.append(p,label);const btn=document.createElement("button");btn.type="button";btn.className="dl";btn.textContent="⬇ Télécharger";btn.addEventListener("click",async()=>{btn.disabled=true;btn.textContent="…";const ok=await downloadFile(x.url,fileName(base,x));btn.textContent=ok?"✓ Téléchargé":"Ouvert dans un onglet";setTimeout(()=>{btn.disabled=false;btn.textContent="⬇ Télécharger"},1800)});tile.append(a,btn);ul.appendChild(tile)});if(urls.length>1){const all=document.createElement("button");all.type="button";all.className="dlall";all.textContent="⬇ Tout télécharger ("+urls.length+")";all.style.gridColumn="1/-1";all.addEventListener("click",async()=>{all.disabled=true;for(let i=0;i<urls.length;i++){all.textContent="Téléchargement "+(i+1)+" / "+urls.length+"…";await downloadFile(urls[i].url,fileName(base,urls[i]));await new Promise(r=>setTimeout(r,400))}all.textContent="✓ Terminé";setTimeout(()=>{all.disabled=false;all.textContent="⬇ Tout télécharger ("+urls.length+")"},1800)});ul.appendChild(all)}
+$("dlg").showModal()}
+$("q").addEventListener("input",applyFilter);$("apiSel").addEventListener("change",load);$("prev").addEventListener("click",()=>{page--;render();window.scrollTo(0,0)});$("next").addEventListener("click",()=>{page++;render();window.scrollTo(0,0)});$("mClose").addEventListener("click",()=>$("dlg").close());$("dlg").addEventListener("close",()=>$("media").replaceChildren());$("dlg").addEventListener("click",e=>{if(e.target===$("dlg"))$("dlg").close()});$("pickFile").addEventListener("click",()=>$("apiFile").click());$("apiFile").addEventListener("change",async e=>{const f=e.target.files[0];if(!f)return;const list=parseApiList(await f.text());if(!list.length){$("msg").textContent="Fichier invalide.";return}setApis(list)});loadApiList();
+</script>
+</body>
+</html>
